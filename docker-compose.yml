@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: sugu_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password224
+      POSTGRES_DB: sugulink
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: sugu_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    environment:
+      DB_USER: postgres
+      DB_PASSWORD: password224
+      DB_HOST: postgres
+      DB_NAME: sugulink
+      DB_PORT: 5432
+      JWT_SECRET: your_jwt_secret_key_here
+      JWT_EXPIRES_IN: 1d
+      PORT: 3000
+      FRONTEND_URL: http://localhost
+
+  frontend:
+    build: ./frontend
+    container_name: sugu_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
